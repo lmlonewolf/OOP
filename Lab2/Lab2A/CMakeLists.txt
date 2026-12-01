@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.20)
+project(composer LANGUAGES CXX)
+add_executable(composer main.cpp Scene.cpp Renderer.cpp Tests.cpp)
+target_compile_features(composer PRIVATE cxx_std_20)
+if(MSVC)
+    target_compile_options(composer PRIVATE /utf-8 /W4)
+endif()
+configure_file(scene.txt scene.txt COPYONLY)
+enable_testing()
+add_test(NAME reference_scene COMMAND composer --test)
+add_custom_command(TARGET composer POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/scene.txt" "$<TARGET_FILE_DIR:composer>/scene.txt")
+if(MINGW)
+    target_link_options(composer PRIVATE -municode)
+endif()
+
