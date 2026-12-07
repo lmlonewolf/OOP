@@ -4,6 +4,7 @@
 *.filters
 *.user
 *.b
+*.log
 out
 x64
 .clang-tidy
