@@ -83,9 +83,8 @@ Image Renderer::render(const Scene& scene) const {
 }
 
 std::unique_ptr<Renderer> Renderer::create(int mode, int threads) {
-    if (threads < 1) {
+    if (threads < 1)
         throw std::invalid_argument("Число потоков должно быть положительным");
-    }
     switch (mode) {
     case 1:
         return std::make_unique<SequentialRenderer>();

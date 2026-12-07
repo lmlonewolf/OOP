@@ -42,19 +42,17 @@ Image::Image(const Scene& s) : width(s.width), height(s.height) {
     pixels.assign(static_cast<size_t>(width) * height, {s.background, 0, 0});
 }
 const Pixel& Image::at(int x, int y) const {
-    if (x < 0 || x >= width || y < 0 || y >= height) {
+    if (x < 0 || x >= width || y < 0 || y >= height)
         throw std::out_of_range("Пиксель за границами");
-    }
     return pixels[static_cast<size_t>(y) * width + x];
 }
 void Image::save(std::ostream& out) const {
     out << "P3\n" << width << ' ' << height << "\n255\n";
-    for (const Pixel& p : pixels) {
+    for (const Pixel& p : pixels)
         out << p.color[0] << ' ' << p.color[1] << ' ' << p.color[2] << '\n';
-    }
-    if (!out) {
+
+    if (!out)
         throw std::runtime_error("Ошибка записи PPM");
-    }
 }
 
 void Image::paintRow(int y, int left, int right, const Pixel& candidate) {
@@ -62,8 +60,7 @@ void Image::paintRow(int y, int left, int right, const Pixel& candidate) {
     for (int x = left; x < right; ++x) {
         Pixel& current = pixels[offset + x];
         if (!current.owner || candidate.priority > current.priority ||
-            (candidate.priority == current.priority && candidate.owner > current.owner)) {
+            (candidate.priority == current.priority && candidate.owner > current.owner))
             current = candidate;
-        }
     }
 }

@@ -6,9 +6,8 @@ public:
      TestLog(const char* filename) : RunLog(filename, "Тесты") {}
 
     void check(bool passed, const std::string& description) {
-        if (!passed) {
+        if (!passed)
             throw std::runtime_error(description);
-        }
         ++count;
         line("[OK] " + description);
     }
