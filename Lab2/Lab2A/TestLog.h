@@ -3,7 +3,7 @@
 
 class TestLog : public RunLog {
 public:
-    explicit TestLog(const char* filename) : RunLog(filename, "Тесты") {}
+     TestLog(const char* filename) : RunLog(filename, "Тесты") {}
 
     void check(bool passed, const std::string& description) {
         if (!passed) {

@@ -34,7 +34,7 @@ class SequentialRenderer final : public Renderer {
 
 class BandRenderer final : public Renderer {
 public:
-    explicit BandRenderer(int threads) : threadCount(threads) {}
+    BandRenderer(int threads) : threadCount(threads) {}
 
 private:
     int threadCount;
@@ -51,7 +51,7 @@ private:
 
 class RowLockRenderer final : public Renderer {
 public:
-    explicit RowLockRenderer(int threads) : threadCount(threads) {}
+    RowLockRenderer(int threads) : threadCount(threads) {}
 
 private:
     int threadCount;
