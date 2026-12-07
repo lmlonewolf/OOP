@@ -1,0 +1,2 @@
+.\dispatcher.exe	--child	300	0	6
+.\dispatcher.exe	--child	120	7	3

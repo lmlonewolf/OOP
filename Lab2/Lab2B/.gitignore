@@ -1,0 +1,8 @@
+.vs/
+x64/
+Win32/
+Debug/
+Release/
+out/
+*.vcxproj.user
+Boost.local.props
