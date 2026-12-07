@@ -62,7 +62,6 @@ void Image::save(std::ostream& out) const {
     }
 }
 
-// Участок уже отсечён по границам холста стратегией отрисовки.
 void Image::paintRow(int y, int left, int right, const Pixel& candidate) {
     auto offset = static_cast<size_t>(y) * width;
     for (int x = left; x < right; ++x) {

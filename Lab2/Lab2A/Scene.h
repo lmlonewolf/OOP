@@ -17,7 +17,7 @@ struct Scene {
 struct Pixel {
     Color color;
     int priority;
-    std::size_t owner; // 0 — фон, далее номера с единицы
+    std::size_t owner;
 };
 class Image {
 public:
