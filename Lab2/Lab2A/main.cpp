@@ -14,27 +14,24 @@ using Coordinate = std::pair<int, int>;
 static int number(const std::wstring& text) {
     size_t end;
     int value = std::stoi(text, &end);
-    if (end != text.size()) {
+    if (end != text.size())
         throw std::invalid_argument("Требуется целое число");
-    }
     return value;
 }
 
 static void compose(RunLog& log, int mode, int threads, const fs::path& source,
                     const fs::path& target, std::optional<Coordinate> query) {
     auto start = std::chrono::steady_clock::now();
-    if (mode < 1 || mode > 3 || threads < 1) {
+    if (mode < 1 || mode > 3 || threads < 1)
         throw std::invalid_argument("Допустимы режимы 1–3 и положительное число потоков");
-    }
     const char* modes[] = {"последовательный обход одним потоком",
                            "полосы без блокировок, каждый поток рисует только свои строки",
                            "распределение прямоугольников между потоками, один мьютекс на строку"};
     log.line(std::format("Режим {}: {}. Запрошено потоков: {}", mode, modes[mode - 1], threads));
     log.line("Файл сцены: " + pathText(source));
     std::ifstream input(source);
-    if (!input) {
+    if (!input)
         throw std::runtime_error("Не удалось открыть файл сцены");
-    }
     Scene scene = readScene(input);
     auto renderStart = std::chrono::steady_clock::now();
     Image image = Renderer::create(mode, threads)->render(scene);
@@ -120,21 +117,20 @@ int wmain(int argc, wchar_t** argv) try {
             }
         }
     }
-    if (argc == 2 && std::wstring(argv[1]) == L"--test") {
+    if (argc == 2 && std::wstring(argv[1]) == L"--test")
         runTests();
-    } else if (argc == 2 && std::wstring(argv[1]) == L"--demo") {
+    else if (argc == 2 && std::wstring(argv[1]) == L"--demo")
         demo();
-    } else if (argc == 5 || argc == 7) {
+    else if (argc == 5 || argc == 7) {
         std::optional<Coordinate> query;
-        if (argc == 7) {
+        if (argc == 7)
             query = Coordinate{number(argv[5]), number(argv[6])};
-        }
         withLog("composer-tests.log", "Командная строка", [&](RunLog& log) {
             compose(log, number(argv[1]), number(argv[2]), argv[3], argv[4], query);
         });
-    } else {
+    } 
+    else
         throw std::runtime_error("composer режим потоки сцена файл.ppm [x y] | --demo | --test");
-    }
     return 0;
 } catch (const std::exception& error) {
     std::cerr << "Ошибка: " << error.what() << '\n';

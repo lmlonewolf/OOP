@@ -16,14 +16,12 @@ inline int readNumber(const std::string& prompt, int minimum, int maximum) {
         int value;
         if (std::cin >> value) {
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            if (value >= minimum && value <= maximum) {
+            if (value >= minimum && value <= maximum)
                 return value;
-            }
         }
         else {
-            if (std::cin.eof()) {
+            if (std::cin.eof())
                 throw std::runtime_error("Ввод завершён");
-            }
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
@@ -34,8 +32,7 @@ inline int readNumber(const std::string& prompt, int minimum, int maximum) {
 inline std::string readText(const std::string& prompt) {
     std::cout << prompt;
     std::string text;
-    if (!std::getline(std::cin, text)) {
+    if (!std::getline(std::cin, text))
         throw std::runtime_error("Ввод завершён");
-    }
     return text;
 }

@@ -11,9 +11,8 @@
 class RunLog {
 public:
     RunLog(const char* filename, const char* scenario) : file(filename, std::ios::app) {
-        if (!file) {
+        if (!file)
             throw std::runtime_error(std::string("Не удалось открыть журнал ") + filename);
-        }
         auto path = std::filesystem::absolute(filename).u8string();
         line("\nЖурнал: " + std::string(path.begin(), path.end()));
         line(std::format(
@@ -24,9 +23,8 @@ public:
     void line(const std::string& text) {
         std::cout << text << '\n';
         file << text << std::endl;
-        if (!file) {
+        if (!file)
             throw std::runtime_error("Ошибка записи журнала");
-        }
     }
 
 private:

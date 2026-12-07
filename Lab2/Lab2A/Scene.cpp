@@ -10,9 +10,8 @@
 static Color readColor(std::istream& in) {
     Color color{};
     for (int& channel : color) {
-        if (!(in >> channel) || channel < 0 || channel > 255) {
+        if (!(in >> channel) || channel < 0 || channel > 255)
             throw std::runtime_error("Ошибочное значение RGB");
-        }
     }
     return color;
 }
@@ -25,25 +24,21 @@ Scene readScene(std::istream& in) {
     scene.background = readColor(in);
     while ((in >> std::ws).peek() != EOF) {
         Rectangle r{};
-        if (!(in >> r.x >> r.y >> r.width >> r.height) || r.width < 1 || r.height < 1) {
+        if (!(in >> r.x >> r.y >> r.width >> r.height) || r.width < 1 || r.height < 1)
             throw std::runtime_error("Ошибочные размеры прямоугольника");
-        }
         r.color = readColor(in);
-        if (!(in >> r.priority)) {
+        if (!(in >> r.priority))
             throw std::runtime_error("Требуется приоритет");
-        }
         scene.rectangles.push_back(r);
     }
     return scene;
 }
 
 Image::Image(const Scene& s) : width(s.width), height(s.height) {
-    if (width <= 0 || height <= 0) {
+    if (width <= 0 || height <= 0)
         throw std::invalid_argument("Размеры холста должны быть положительными");
-    }
-    if (pixels.max_size() / width < static_cast<size_t>(height)) {
+    if (pixels.max_size() / width < static_cast<size_t>(height)) 
         throw std::length_error("Слишком большое изображение");
-    }
     pixels.assign(static_cast<size_t>(width) * height, {s.background, 0, 0});
 }
 const Pixel& Image::at(int x, int y) const {
