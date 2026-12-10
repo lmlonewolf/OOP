@@ -21,7 +21,7 @@ class SyncDispatcher final : public Dispatcher {
     }
 };
 
-// Все корутины одной очереди исполняются одним потоком io_context.
+
 class ProcessQueue {
 public:
     explicit ProcessQueue(const std::vector<Job>& jobs) : jobs(jobs) {

@@ -12,7 +12,7 @@ static void check(BOOL success) {
     if (!success)
         throw std::system_error(GetLastError(), std::system_category());
 }
-// Правила разбора аргументов Windows CRT. Обратные слеши перед кавычкой удваиваются.
+
 static std::wstring quote(const std::wstring& arg) {
     std::wstring text = L"\"";
     size_t slashes = 0;
