@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include <algorithm>
+#include <functional>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
@@ -49,6 +50,20 @@ private:
     }
 };
 
+
+void drawRectanglesWithLocks(const Scene& scene, Image& image, std::vector<std::mutex>& locks,
+                             size_t worker, size_t count) {
+    for (size_t i = worker; i < scene.rectangles.size(); i += count) {
+        const auto& rect = scene.rectangles[i];
+        Region part(rect, scene.width, 0, scene.height);
+        const Pixel candidate{rect.color, rect.priority, i + 1};
+        for (int y = part.top; y < part.bottom; ++y) {
+            std::lock_guard guard(locks[y]);
+            image.paintRow(y, part.left, part.right, candidate);
+        }
+    }
+}
+
 class RowLockRenderer final : public Renderer {
 public:
     RowLockRenderer(int threads) : threadCount(threads) {}
@@ -60,17 +75,8 @@ private:
         std::vector<std::mutex> locks(scene.height);
         std::vector<std::jthread> workers;
         for (size_t worker = 0; worker < count; ++worker) {
-            workers.emplace_back([&, worker] {
-                for (size_t i = worker; i < scene.rectangles.size(); i += count) {
-                    const auto& rect = scene.rectangles[i];
-                    Region part(rect, scene.width, 0, scene.height);
-                    const Pixel candidate{rect.color, rect.priority, i + 1};
-                    for (int y = part.top; y < part.bottom; ++y) {
-                        std::lock_guard guard(locks[y]);
-                        image.paintRow(y, part.left, part.right, candidate);
-                    }
-                }
-            });
+            workers.emplace_back(drawRectanglesWithLocks, std::cref(scene), std::ref(image),
+                                 std::ref(locks), worker, count);
         }
     }
 };
