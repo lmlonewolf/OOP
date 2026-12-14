@@ -8,7 +8,7 @@ long long BasicTariff::price(int weight) const {
     return C1 + (weight + 999LL) / 1000 * C2;
 }
 
-ExtraService::ExtraService(const ITariff& tariff, int cost)
+ExtraService::ExtraService(const Tariff& tariff, int cost)
     : tariff(tariff), cost(cost) {}
 
 long long ExtraService::price(int weight) const {
@@ -25,7 +25,7 @@ long long deliveryPrice(int weight, const std::vector<std::string>& services) {
     }
 
     BasicTariff basic;
-    const ITariff* tariff = &basic;
+    const Tariff* tariff = &basic;
     ExtraService fragileCargo(*tariff, C3);
     if (fragile) tariff = &fragileCargo;
     ExtraService urgentDelivery(*tariff, C4);
