@@ -1,0 +1,1227 @@
+{
+  "info": {
+    "name": "ЛР 3. Доставка",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. API",
+      "item": [
+        {
+          "name": "Создать клиента",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Иван\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const resultBody = pm.response.json();",
+                  "if (resultBody.id) pm.environment.set(\"client\", resultBody.id);",
+                  "pm.test(\"name\", function () { pm.expect(resultBody.name).to.eql(\"Иван\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Переименовать",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/clients/{{client}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Иван Петров\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"name\", function () { pm.expect(resultBody.name).to.eql(\"Иван Петров\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Клиенты",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clients",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Список\", function () { pm.expect(resultBody).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Нулевая масса",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/parcels",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{client}},\n  \"weight\": 0,\n  \"value\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создать посылку",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/parcels",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{client}},\n  \"weight\": 1000,\n  \"value\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const resultBody = pm.response.json();",
+                  "if (resultBody.id) pm.environment.set(\"parcel\", resultBody.id);",
+                  "pm.test(\"weight\", function () { pm.expect(resultBody.weight).to.eql(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ровно 1 кг",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(250); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Изменить массу",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/parcels/{{parcel}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{client}},\n  \"weight\": 1200,\n  \"value\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"weight\", function () { pm.expect(resultBody.weight).to.eql(1200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Посылки",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/parcels",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Список\", function () { pm.expect(resultBody).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Клиент связан с посылкой",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/clients/{{client}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Без услуг",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(300); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "fragile",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "express",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"express\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(600); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "fragile + express",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\",\n    \"express\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(700); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "packing",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"packing\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(370); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "fragile + packing",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\",\n    \"packing\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(470); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "express + packing",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"express\",\n    \"packing\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(670); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "fragile + express + packing",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\",\n    \"express\",\n    \"packing\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(770); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повтор услуги",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"express\",\n    \"express\"\n  ],\n  \"address\": \"Москва, ул. Мира; дом \\\"А\\\"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Неизвестная услуга",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"test\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Пустой адрес",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\",\n    \"express\",\n    \"packing\"\n  ],\n  \"address\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Оформить",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\",\n    \"express\",\n    \"packing\"\n  ],\n  \"address\": \"Москва, ул. Мира; дом \\\"А\\\"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const resultBody = pm.response.json();",
+                  "if (resultBody.id) pm.environment.set(\"order\", resultBody.id);",
+                  "pm.test(\"address\", function () { pm.expect(resultBody.address).to.eql(\"Москва, ул. Мира; дом \\\"А\\\"\"); });",
+                  "pm.test(\"services\", function () { pm.expect(resultBody.services).to.eql([\"fragile\",\"express\",\"packing\"]); });",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(770); });",
+                  "pm.test(\"status\", function () { pm.expect(resultBody.status).to.eql(\"Оформлен\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Второй активный заказ",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"services\": [\n    \"fragile\",\n    \"express\",\n    \"packing\"\n  ],\n  \"address\": \"Москва, ул. Мира; дом \\\"А\\\"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить связанную посылку",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/parcels/{{parcel}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сменить стоимость",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/parcels/{{parcel}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{client}},\n  \"weight\": 1200,\n  \"value\": 501\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отмена",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/orders/{{order}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Отменён\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"status\", function () { pm.expect(resultBody.status).to.eql(\"Отменён\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторная отмена",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/orders/{{order}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Отменён\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Сменить массу после отмены",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/parcels/{{parcel}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{client}},\n  \"weight\": 900,\n  \"value\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Оформить заново",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcelId\": {{parcel}},\n  \"address\": \"Тула\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const resultBody = pm.response.json();",
+                  "if (resultBody.id) pm.environment.set(\"second\", resultBody.id);",
+                  "pm.test(\"services\", function () { pm.expect(resultBody.services).to.eql([]); });",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(300); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список заказов",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Список\", function () { pm.expect(resultBody).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ошибка JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Временный клиент",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Пётр\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const resultBody = pm.response.json();",
+                  "if (resultBody.id) pm.environment.set(\"temp\", resultBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Временная посылка",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/parcels",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{temp}},\n  \"weight\": 1200,\n  \"value\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const resultBody = pm.response.json();",
+                  "if (resultBody.id) pm.environment.set(\"tempParcel\", resultBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить посылку",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/parcels/{{tempParcel}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить клиента",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/clients/{{temp}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Клиент удалён",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clients/{{temp}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Сообщение об ошибке\", function () { pm.expect(resultBody.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. CSV",
+      "item": [
+        {
+          "name": "Имя клиента",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clients/{{client}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"name\", function () { pm.expect(resultBody.name).to.eql(\"Иван Петров\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Масса и стоимость",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/parcels/{{parcel}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"weight\", function () { pm.expect(resultBody.weight).to.eql(1200); });",
+                  "pm.test(\"value\", function () { pm.expect(resultBody.value).to.eql(500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отменённый заказ",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/{{order}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"address\", function () { pm.expect(resultBody.address).to.eql(\"Москва, ул. Мира; дом \\\"А\\\"\"); });",
+                  "pm.test(\"services\", function () { pm.expect(resultBody.services).to.eql([\"fragile\",\"express\",\"packing\"]); });",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(770); });",
+                  "pm.test(\"status\", function () { pm.expect(resultBody.status).to.eql(\"Отменён\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Новый заказ",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/{{second}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"status\", function () { pm.expect(resultBody.status).to.eql(\"Оформлен\"); });",
+                  "pm.test(\"price\", function () { pm.expect(resultBody.price).to.eql(300); });",
+                  "pm.test(\"services\", function () { pm.expect(resultBody.services).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
