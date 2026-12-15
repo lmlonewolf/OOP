@@ -5,7 +5,8 @@ const int C1 = 200, C2 = 50;
 const int C3 = 100, C4 = 300, C5 = 70;
 
 long long BasicTariff::price(int weight) const {
-    return C1 + (weight + 999LL) / 1000 * C2;
+    int kg = weight / 1000 + (weight % 1000 != 0 ? 1 : 0);
+    return C1 + kg * C2;
 }
 
 ExtraService::ExtraService(const Tariff& tariff, int cost)
